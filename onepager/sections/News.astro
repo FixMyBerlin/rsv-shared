@@ -1,0 +1,51 @@
+---
+import Section from '@shared/onepager/layouts/Section.astro'
+import { anchor, hasText } from '@shared/onepager/sections/visibility'
+import { getOnepagerEntry } from '@shared/onepager/content'
+
+const data = (await getOnepagerEntry('homepage', 'index'))?.data
+const links = data?.links ?? []
+const external = { target: '_blank', rel: 'noopener noreferrer' }
+---
+
+{
+  data?.news?.variant === 'cards' ? (
+    <Section id={anchor('news')} title={data.titleLinks} intro={data.news.intro}>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-[30px]">
+        {links.map((link) => (
+          <article data-card="news" class="bg-card flex flex-col rounded-[24px] p-6 lg:p-8">
+            {hasText(link.date) && <p class="text-accent text-sm">{link.date}</p>}
+            <h3 class="mt-1 text-base leading-snug font-bold md:text-lg">{link.label}</h3>
+            {hasText(link.text) && (
+              <p class="mt-4 text-[16px]/[26px] text-gray-600 lg:text-sm">{link.text}</p>
+            )}
+            <a
+              href={link.href}
+              {...external}
+              class="text-link hover:text-link-hover mt-1 -mb-3 self-start py-3 text-sm font-medium underline underline-offset-4"
+            >
+              Weiterlesen<span class="sr-only">: {link.label}</span>{' '}
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </Section>
+  ) : (
+    <Section id={anchor('news')} title={data?.titleLinks}>
+      <ul slot="intro" data-news-links class="flex flex-col gap-3">
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              {...external}
+              class="text-ink hover:decoration-accent underline decoration-gray-400 underline-offset-4"
+            >
+              {hasText(link.date) ? `${link.date} – ${link.label}` : link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}

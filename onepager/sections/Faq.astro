@@ -1,0 +1,74 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
+import Section from '@shared/onepager/layouts/Section.astro'
+import { anchor } from '@shared/onepager/sections/visibility'
+import { getOnepagerCollection, getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.faq
+const faqs = (await getOnepagerCollection('faqs')).sort((a, b) =>
+  a.data.order === b.data.order
+    ? a.data.title.localeCompare(b.data.title)
+    : a.data.order - b.data.order,
+)
+const items = await Promise.all(
+  faqs.map(async (faq) => ({ title: faq.data.title, Content: (await renderEntry(faq)).Content })),
+)
+---
+
+<Section
+  id={anchor('faq')}
+  title={header?.title}
+  intro={header?.intro}
+  class="bg-tint -mx-4 px-4 py-10 sm:-mx-6 sm:px-6 lg:mx-0 lg:rounded-[40px] lg:px-10 lg:py-12"
+>
+  <div class="flex flex-col gap-3">
+    {
+      items.map(({ title, Content }) => (
+        <details data-faq class="group bg-card rounded-[32px]">
+          <summary class="flex cursor-pointer touch-manipulation list-none items-center justify-between gap-4 rounded-[32px] px-6 py-4 text-sm font-bold select-none md:text-[16px]/6 lg:text-base [&::-webkit-details-marker]:hidden">
+            {title}
+            <svg
+              class="size-5 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div
+            class:list={[
+              'faq-answer',
+              proseClasses,
+              'prose-sm md:prose-base -mt-1 px-6 pb-6 lg:max-w-[60%]',
+            ]}
+          >
+            <Content components={mdxComponentsAstro} />
+          </div>
+        </details>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  details[open] > .faq-answer {
+    animation: faq-answer-in 200ms ease-out;
+  }
+
+  @keyframes faq-answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details[open] > .faq-answer {
+      animation: none;
+    }
+  }
+</style>

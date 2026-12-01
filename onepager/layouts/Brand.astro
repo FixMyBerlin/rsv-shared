@@ -1,0 +1,10 @@
+---
+import { META } from '@config/config'
+
+type Props = { name?: string }
+
+// First word bold, the rest regular
+const [main, ...rest] = (Astro.props.name || META.title).split(' ')
+---
+
+<strong>{main}</strong>{rest.length > 0 && <span class="font-normal">{` ${rest.join(' ')}`}</span>}

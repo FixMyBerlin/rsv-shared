@@ -1,0 +1,21 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+import Section from '@shared/onepager/layouts/Section.astro'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
+
+const entry = await getOnepagerEntry('homepage', 'bodyafterquotes')
+const Content = entry ? (await renderEntry(entry)).Content : undefined
+---
+
+<Section>
+  {
+    Content && (
+      <div class="grid lg:grid-cols-5 lg:gap-x-[30px]">
+        <div data-body-after-quotes class:list={[proseClasses, 'lg:col-span-3']}>
+          <Content components={mdxComponentsAstro} />
+        </div>
+      </div>
+    )
+  }
+</Section>

@@ -1,0 +1,103 @@
+---
+import Brand from '@shared/onepager/layouts/Brand.astro'
+import Menu from '@shared/onepager/layouts/Menu.astro'
+import { Picture } from 'astro:assets'
+import { getOnepagerEntry } from '@shared/onepager/content'
+
+type Props = {
+  overviewHref?: string
+  mapHref?: string
+  menu: { label: string; href: string }[]
+}
+
+const { overviewHref, mapHref, menu } = Astro.props
+const hero = (await getOnepagerEntry('homepageHero', 'index'))?.data
+const showMenu = Boolean(hero?.showMenu) && menu.length > 0
+---
+
+{
+  hero && (
+    <header data-hero class="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-[30px]">
+      <div class="relative isolate flex min-h-[560px] flex-col overflow-hidden rounded-[24px] lg:min-h-[720px]">
+        <Picture
+          src={hero.image}
+          alt=""
+          widths={[640, 1280, hero.image.width]}
+          formats={['avif']}
+          fallbackFormat="webp"
+          loading="eager"
+          class="absolute inset-0 -z-20 h-full w-full object-cover"
+          pictureAttributes={{ class: 'contents' }}
+        />
+        <div class="absolute inset-0 -z-10 bg-white/35" aria-hidden="true" />
+
+        <div
+          data-hero-bar
+          class:list={[
+            'flex px-5 pt-6 lg:pt-10',
+            showMenu ? 'items-center justify-between gap-4 lg:px-9' : 'justify-center',
+          ]}
+        >
+          <a href="/" class="text-sm md:text-[16px] lg:text-xl">
+            <Brand />
+          </a>
+          {showMenu && <Menu items={menu} />}
+        </div>
+
+        <div class="hero-text flex flex-1 flex-col items-center justify-center gap-5 px-5 py-10 text-center lg:gap-8">
+          <h1 class="max-w-4xl text-[26px] leading-tight font-bold text-balance md:text-[40px] lg:text-5xl">
+            {hero.title1}
+          </h1>
+          {hero.title2 && (
+            <p class="max-w-lg text-[16px]/6 text-balance md:text-base/7 lg:text-lg">
+              {hero.title2}
+            </p>
+          )}
+        </div>
+
+        {(overviewHref || mapHref) && (
+          <div class="flex flex-wrap justify-center gap-3 px-5 pb-8 lg:gap-6 lg:pb-12">
+            {overviewHref && (
+              <a
+                data-hero-button
+                href={overviewHref}
+                class="border-ink bg-card touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+              >
+                Zur Projektübersicht
+              </a>
+            )}
+            {mapHref && (
+              <a
+                data-hero-button
+                href={mapHref}
+                class="border-ink bg-accent-light touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+              >
+                Karte ansehen
+              </a>
+            )}
+          </div>
+        )}
+
+        {hero.imageCopyright && (
+          <p class="text-ink/70 px-5 pb-3 text-xs lg:px-8">{hero.imageCopyright}</p>
+        )}
+      </div>
+    </header>
+  )
+}
+
+<style>
+  /* White outline keeps the text readable on the illustration */
+  .hero-text h1,
+  .hero-text p {
+    text-shadow:
+      -2px -2px 0 #fff,
+      0 -2px 0 #fff,
+      2px -2px 0 #fff,
+      2px 0 0 #fff,
+      2px 2px 0 #fff,
+      0 2px 0 #fff,
+      -2px 2px 0 #fff,
+      -2px 0 0 #fff;
+  }
+</style>

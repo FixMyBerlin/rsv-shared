@@ -1,0 +1,151 @@
+---
+import Section from '@shared/onepager/layouts/Section.astro'
+import { anchor } from '@shared/onepager/sections/visibility'
+import { Picture } from 'astro:assets'
+import { getOnepagerCollection, getOnepagerEntry } from '@shared/onepager/content'
+
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.quotes
+// Sorted by file name, since the loader order is not stable
+const quotes = (await getOnepagerCollection('onepagerQuotes')).sort((a, b) =>
+  a.id.localeCompare(b.id),
+)
+const pad = (n: number) => String(n).padStart(2, '0')
+const navButton =
+  'flex size-12 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white group-hover:bg-card group-active:bg-card'
+const navClass =
+  'group flex cursor-pointer items-center gap-3 text-sm font-bold select-none touch-manipulation lg:text-base'
+---
+
+<Section id={anchor('quotes')} title={header?.title} intro={header?.intro}>
+  <section data-quote-slider aria-roledescription="Karussell" aria-label="Zitate">
+    {/* Slides share one grid cell, so the card keeps the tallest height */}
+    <div class="grid">
+      {
+        quotes.map(({ data }, index) => (
+          <figure
+            data-quote
+            aria-roledescription="Folie"
+            aria-label={`${index + 1} von ${quotes.length}`}
+            class:list={[
+              'bg-tint col-start-1 row-start-1 flex flex-col justify-center gap-8 rounded-[40px] p-8 lg:grid lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-12 lg:gap-y-0 lg:px-12 lg:py-16',
+              data.image && 'lg:grid-cols-[350px_1fr]',
+              index > 0 && 'invisible',
+            ]}
+          >
+            {data.image && (
+              <div class="lg:row-span-4 lg:self-center">
+                <Picture
+                  src={data.image}
+                  alt=""
+                  widths={[350, 700]}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  class="aspect-[35/32] w-full rounded-[24px] object-cover"
+                />
+                {data.imageCopyright && (
+                  <p class="mt-3 text-xs text-gray-600">{data.imageCopyright}</p>
+                )}
+              </div>
+            )}
+            <div class:list={['lg:row-start-2', data.image && 'lg:col-start-2']}>
+              <blockquote class="text-lg leading-snug md:text-xl lg:text-[2rem]">
+                „{data.quote}“
+              </blockquote>
+            </div>
+            <figcaption
+              class:list={['-mt-2 lg:row-start-3 lg:mt-8', data.image && 'lg:col-start-2']}
+            >
+              <p class="text-[16px]/6 font-bold lg:text-lg">{data.name}</p>
+              {data.position && (
+                <p class="mt-1 text-sm text-gray-600 lg:text-base">{data.position}</p>
+              )}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    {
+      quotes.length > 1 && (
+        <div data-quote-nav class="mt-6 flex items-center justify-between gap-4">
+          <button type="button" data-quote-prev class={navClass}>
+            <span class={navButton} aria-hidden="true">
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </span>
+            <span class="max-sm:sr-only">Zurück</span>
+          </button>
+          <div class="flex items-center gap-4 text-sm">
+            <div class="flex gap-1.5" aria-hidden="true">
+              {quotes.map((_, index) => (
+                <span
+                  data-quote-dot
+                  class:list={[
+                    'h-2 rounded-full motion-safe:transition-all',
+                    index === 0 ? 'bg-accent w-7' : 'bg-tint w-2',
+                  ]}
+                />
+              ))}
+            </div>
+            <p aria-live="polite">
+              <span data-quote-current>01</span> / {pad(quotes.length)}
+            </p>
+          </div>
+          <button type="button" data-quote-next class={navClass}>
+            <span class="max-sm:sr-only">Weiter</span>
+            <span class={navButton} aria-hidden="true">
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      )
+    }
+  </section>
+</Section>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  document.querySelectorAll<HTMLElement>('[data-quote-slider]').forEach((slider) => {
+    const slides = [...slider.querySelectorAll<HTMLElement>('[data-quote]')]
+    const dots = [...slider.querySelectorAll<HTMLElement>('[data-quote-dot]')]
+    const current = slider.querySelector('[data-quote-current]')
+    let index = 0
+    const show = (next: number, direction: 1 | -1) => {
+      index = (next + slides.length) % slides.length
+      slides.forEach((slide, i) => slide.classList.toggle('invisible', i !== index))
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('bg-accent', i === index)
+        dot.classList.toggle('w-7', i === index)
+        dot.classList.toggle('bg-tint', i !== index)
+        dot.classList.toggle('w-2', i !== index)
+      })
+      if (current) current.textContent = String(index + 1).padStart(2, '0')
+      if (!reduceMotion.matches) {
+        slides[index]?.animate(
+          [
+            { opacity: 0, transform: `translateX(${direction * 0.5}rem)` },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 200, easing: 'ease-out' },
+        )
+      }
+    }
+    slider.querySelector('[data-quote-prev]')?.addEventListener('click', () => show(index - 1, -1))
+    slider.querySelector('[data-quote-next]')?.addEventListener('click', () => show(index + 1, 1))
+  })
+</script>

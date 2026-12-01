@@ -1,0 +1,268 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { routeSegmentStatus } from '@shared/sections/maps/statusDefinition'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
+import Section from '@shared/onepager/layouts/Section.astro'
+import { anchor, hasText } from '@shared/onepager/sections/visibility'
+import { RouteStatusMap } from '@shared/onepager/sections/maps/RouteStatusMap'
+import { getRouteLines } from '@shared/onepager/sections/maps/routeLines'
+import { getSegments } from '@shared/onepager/sections/maps/segments'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.map
+const features = await getRouteLines()
+const { segments, lineSegments } = await getSegments()
+const segmentTitles = Object.fromEntries(
+  segments.map(({ entry }) => [entry.slug, entry.data.title]),
+)
+const panels = await Promise.all(
+  segments
+    .filter((segment) => segment.hasPanel)
+    .map(async (segment) => ({
+      ...segment,
+      Body: hasText(segment.entry.body) ? (await renderEntry(segment.entry)).Content : undefined,
+    })),
+)
+---
+
+<Section id={anchor('map')} title={header?.title} intro={header?.intro}>
+  <div class="overflow-hidden rounded-[24px] bg-gray-200">
+    <div
+      data-map-root
+      tabindex="-1"
+      class="bg-card relative h-[540px] outline-none lg:h-[560px] [&_.maplibregl-ctrl]:touch-manipulation [&_.maplibregl-ctrl-group_button]:size-11!"
+    >
+      <RouteStatusMap
+        client:only="react"
+        features={features}
+        lineSegments={lineSegments}
+        segmentTitles={segmentTitles}
+      />
+      {
+        panels.map(({ entry, panelRows: rows, Body }) => {
+          const { title, teaser, contact, documents, socials } = entry.data
+          return (
+            <article
+              data-segment-panel={entry.slug}
+              hidden
+              tabindex="-1"
+              aria-labelledby={`segment-${entry.slug}`}
+              class="segment-panel absolute inset-x-2 top-2 z-10 max-h-[50%] overflow-y-auto rounded-[20px] bg-white p-6 outline-none lg:inset-x-auto lg:top-4 lg:bottom-4 lg:left-4 lg:max-h-none lg:w-[440px] lg:rounded-[24px] lg:p-8"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <h3
+                  id={`segment-${entry.slug}`}
+                  class="text-base leading-snug font-bold lg:text-lg"
+                >
+                  {title}
+                </h3>
+                <button
+                  type="button"
+                  data-segment-close
+                  aria-label="Schließen"
+                  class="hover:bg-card active:bg-card -m-3 shrink-0 cursor-pointer touch-manipulation rounded-full p-3 select-none"
+                >
+                  <svg
+                    class="size-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+              {hasText(teaser) && (
+                <p class="mt-2 text-sm/normal text-gray-700 lg:text-lg">{teaser}</p>
+              )}
+              {rows.length > 0 && (
+                <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+                  {rows.map(({ label, value }) => (
+                    <>
+                      <dt class="text-gray-600">{label}</dt>
+                      <dd class="font-semibold">{value}</dd>
+                    </>
+                  ))}
+                </dl>
+              )}
+              {Body && (
+                <div class:list={[proseClasses, 'prose-sm mt-6']}>
+                  <Body components={mdxComponentsAstro} />
+                </div>
+              )}
+              {hasText(contact) && (
+                <p class="mt-6 text-sm">
+                  <span class="text-gray-600">Ansprechpartner*in: </span>
+                  {contact}
+                </p>
+              )}
+              {documents && documents.length > 0 && (
+                <ul class="mt-6 space-y-3 text-sm">
+                  {documents.map((file) => (
+                    <li>
+                      <a
+                        href={file.document}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold underline underline-offset-4"
+                      >
+                        {file.title}
+                      </a>
+                      {file.description && <p class="text-gray-600">{file.description}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {socials && socials.length > 0 && (
+                <ul class="mt-6 space-y-2 text-sm">
+                  {socials.map((social) => (
+                    <li>
+                      <a
+                        href={social.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline underline-offset-4"
+                      >
+                        {social.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          )
+        })
+      }
+    </div>
+    <div class="px-2 py-3 md:px-4 lg:px-8 lg:py-4">
+      <ul
+        aria-label="Legende Planungsstand"
+        class="mx-auto grid max-w-[1140px] grid-cols-5 gap-1 text-xs md:flex md:flex-wrap md:justify-around md:gap-x-6 md:gap-y-1 md:text-base"
+      >
+        {
+          Array.from(routeSegmentStatus).map(([status, { colorClass, icon, label }]) => (
+            <li
+              data-legend-item
+              data-status={status}
+              class="flex flex-col items-center gap-1 text-center md:flex-row md:gap-3"
+            >
+              <span
+                class:list={[
+                  'flex size-6 items-center justify-center rounded-full md:size-8',
+                  colorClass,
+                ]}
+                aria-hidden="true"
+              >
+                <img src={icon.src} alt="" class="size-5 md:size-6" />
+              </span>
+              {label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .segment-panel:not([hidden]) {
+    animation: segment-panel-down 200ms ease-out;
+  }
+
+  @media (min-width: 64rem) {
+    .segment-panel:not([hidden]) {
+      animation-name: segment-panel-right;
+    }
+  }
+
+  @keyframes segment-panel-down {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @keyframes segment-panel-right {
+    from {
+      opacity: 0;
+      transform: translateX(-0.5rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segment-panel:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    getSelectedSegment,
+    selectSegment,
+    subscribeToSelectedSegment,
+  } from '@shared/onepager/sections/maps/segmentSelection'
+
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-segment-panel]')]
+  const mapRoot = document.querySelector<HTMLElement>('[data-map-root]')
+  let opener: HTMLElement | null = null
+  const openerSegment = (element: HTMLElement) =>
+    element.dataset.openSegment ?? element.dataset.segmentMarker
+
+  const showSelected = () => {
+    const selected = getSelectedSegment()
+    if (opener && openerSegment(opener) !== selected) opener = null
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.segmentPanel !== selected
+      if (!panel.hidden) panel.focus({ preventScroll: true })
+    }
+  }
+
+  const close = () => {
+    const returnTo = opener
+    selectSegment(null)
+    if (returnTo) returnTo.focus()
+    else mapRoot?.focus({ preventScroll: true })
+  }
+
+  subscribeToSelectedSegment(showSelected)
+  // A deep link to a segment without panel is dropped
+  const initial = getSelectedSegment()
+  if (initial && !panels.some((panel) => panel.dataset.segmentPanel === initial)) {
+    selectSegment(null)
+  } else {
+    showSelected()
+  }
+
+  document
+    .querySelectorAll('[data-segment-close]')
+    .forEach((button) => button.addEventListener('click', close))
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && getSelectedSegment()) close()
+  })
+  // React renders the marker buttons later, so their clicks are caught on the document
+  document.addEventListener(
+    'click',
+    (event) => {
+      const marker =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('[data-segment-marker]')
+          : null
+      if (marker) opener = marker
+    },
+    { capture: true },
+  )
+  document.querySelectorAll<HTMLAnchorElement>('[data-open-segment]').forEach((link) =>
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      opener = link
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document
+        .querySelector(link.hash)
+        ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
+      selectSegment(link.dataset.openSegment ?? null)
+    }),
+  )
+</script>

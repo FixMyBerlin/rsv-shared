@@ -1,0 +1,18 @@
+---
+import { getOnepagerCollection, getOnepagerEntry } from '@shared/onepager/content'
+import LogoCards from '@shared/onepager/sections/LogoCards.astro'
+import { anchor } from '@shared/onepager/sections/visibility'
+
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.sponsors
+const sponsors = (await getOnepagerCollection('logosSponsors')).sort(
+  (a, b) => a.data.position - b.data.position,
+)
+---
+
+<LogoCards
+  id={anchor('sponsors')}
+  title={header?.title}
+  intro={header?.intro}
+  kind="sponsor"
+  items={sponsors.map(({ data }) => data)}
+/>

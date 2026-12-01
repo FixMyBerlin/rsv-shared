@@ -1,0 +1,27 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+import Section from '@shared/onepager/layouts/Section.astro'
+import ImageStack from '@shared/onepager/sections/ImageStack.astro'
+import { anchor, hasText } from '@shared/onepager/sections/visibility'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
+
+const homepage = await getOnepagerEntry('homepage', 'index')
+const overview = homepage?.data.overview
+const images = overview?.images ?? []
+const Content =
+  homepage && hasText(homepage.body) ? (await renderEntry(homepage)).Content : undefined
+---
+
+<Section id={anchor('overview')} title={overview?.title} intro={overview?.intro}>
+  <div class="grid gap-8 lg:grid-cols-5 lg:gap-x-[30px]">
+    {
+      Content && (
+        <div data-overview-body class:list={[proseClasses, 'lg:col-span-3']}>
+          <Content components={mdxComponentsAstro} />
+        </div>
+      )
+    }
+    {images.length > 0 && <ImageStack images={images} class="lg:col-span-2" />}
+  </div>
+</Section>

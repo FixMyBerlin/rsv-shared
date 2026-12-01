@@ -1,0 +1,27 @@
+---
+import { getOnepagerCollection, getOnepagerEntry } from '@shared/onepager/content'
+import Section from '@shared/onepager/layouts/Section.astro'
+import { lgColumns } from '@shared/onepager/sections/grid'
+import { anchor } from '@shared/onepager/sections/visibility'
+
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.facts
+const facts = (await getOnepagerCollection('homepageFacts')).sort(
+  (a, b) => a.data.position - b.data.position,
+)
+---
+
+<Section id={anchor('facts')} title={header?.title} intro={header?.intro}>
+  <div class:list={['grid gap-4 sm:grid-cols-2 lg:gap-[30px]', lgColumns(facts.length)]}>
+    {
+      facts.map(({ data }) => (
+        <div data-card="fact" class="bg-card rounded-[24px] p-6">
+          <p class="text-accent text-[28px] leading-tight font-bold md:text-[34px] lg:text-3xl">
+            {data.fact}
+          </p>
+          <p class="mt-2 text-sm font-bold lg:text-base">{data.subline}</p>
+          {data.description && <p class="mt-2 text-sm text-gray-600">{data.description}</p>}
+        </div>
+      ))
+    }
+  </div>
+</Section>

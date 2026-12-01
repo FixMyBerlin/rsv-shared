@@ -1,0 +1,38 @@
+---
+import { hasText } from '@shared/onepager/sections/visibility'
+
+type Props = { id?: string; title?: string; intro?: string; class?: string }
+
+const { id, title, intro, class: className } = Astro.props
+const hasTitle = hasText(title)
+const Tag = hasTitle ? 'section' : 'div'
+const hasIntroSlot = Astro.slots.has('intro')
+const hasIntro = hasIntroSlot || hasText(intro)
+---
+
+<Tag id={id} class="scroll-mt-6 py-10 lg:py-14">
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-[30px]">
+    <div class={className}>
+      {
+        (hasTitle || hasIntro) && (
+          <header class="mb-8 grid gap-4 lg:mb-12 lg:grid-cols-5 lg:gap-x-[30px]">
+            {hasTitle && (
+              <h2 class="text-ink text-2xl leading-tight font-bold md:text-[34px] lg:col-span-3 lg:text-5xl">
+                {title}
+              </h2>
+            )}
+            {hasIntro && (
+              <div
+                data-intro
+                class="text-[16px]/[26px] text-gray-600 lg:col-span-2 lg:col-start-4 lg:text-base"
+              >
+                {hasIntroSlot ? <slot name="intro" /> : <p class="whitespace-pre-line">{intro}</p>}
+              </div>
+            )}
+          </header>
+        )
+      }
+      <slot />
+    </div>
+  </div>
+</Tag>

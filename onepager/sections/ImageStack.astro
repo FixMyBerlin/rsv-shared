@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets'
+
+type Props = {
+  images: { image: ImageMetadata; alt?: string; copyright?: string }[]
+  class?: string
+}
+
+const { images, class: className } = Astro.props
+---
+
+<div class:list={['flex flex-col gap-6', className]}>
+  {
+    images.map(({ image, alt, copyright }) => (
+      <figure>
+        <Picture
+          src={image}
+          alt={alt ?? ''}
+          widths={[480, 960]}
+          formats={['avif']}
+          fallbackFormat="webp"
+          class="w-full rounded-[24px] object-cover"
+        />
+        {copyright && <figcaption class="mt-2 text-xs text-gray-500">{copyright}</figcaption>}
+      </figure>
+    ))
+  }
+</div>

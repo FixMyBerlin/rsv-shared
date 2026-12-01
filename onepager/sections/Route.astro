@@ -1,0 +1,52 @@
+---
+import { getOnepagerEntry } from '@shared/onepager/content'
+import Section from '@shared/onepager/layouts/Section.astro'
+import { SEGMENT_PARAM } from '@shared/onepager/sections/maps/segmentSelection'
+import { getSegments } from '@shared/onepager/sections/maps/segments'
+import { anchor, hasText } from '@shared/onepager/sections/visibility'
+
+type Props = { mapHref?: string }
+
+const { mapHref } = Astro.props
+const header = (await getOnepagerEntry('homepage', 'index'))?.data.route
+const { segments } = await getSegments()
+---
+
+<Section id={anchor('route')} title={header?.title} intro={header?.intro}>
+  {
+    segments.length > 0 && (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-[30px]">
+        {segments.map(({ entry, hasPanel, cardRows: rows }) => (
+          <article data-card="route" class="bg-card flex flex-col rounded-[24px] p-6">
+            <h3 class="text-lg leading-snug font-bold">{entry.data.title}</h3>
+            {hasText(entry.data.teaser) && (
+              <p class="mt-2 text-sm text-gray-600">{entry.data.teaser}</p>
+            )}
+            {rows.length > 0 && (
+              <dl class="mt-auto grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pt-6 text-sm">
+                {rows.map(({ label, value }) => (
+                  <>
+                    <dt class="text-gray-600">{label}</dt>
+                    <dd class="font-semibold">{value}</dd>
+                  </>
+                ))}
+              </dl>
+            )}
+            {hasPanel && mapHref && (
+              <a
+                data-open-segment={entry.slug}
+                href={`?${SEGMENT_PARAM}=${entry.slug}${mapHref}`}
+                class:list={[
+                  'text-link hover:text-link-hover -mb-3 self-start pb-3 text-sm font-medium underline underline-offset-4',
+                  rows.length > 0 ? 'mt-1 pt-3' : 'mt-auto pt-4',
+                ]}
+              >
+                Mehr erfahren
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    )
+  }
+</Section>

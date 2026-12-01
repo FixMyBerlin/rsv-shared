@@ -1,0 +1,73 @@
+---
+import { META } from '@config/config'
+import { ScrollTopLink } from '@shared/layouts/ScrollTopLink'
+import '../../../config/fonts'
+import '../../../config/theme.css'
+import PngSocialSharingFallback from '../../../public/social-sharing/social-default.jpg'
+import '../../layouts/base.css'
+import Brand from './Brand.astro'
+import Footer from './Footer.astro'
+import Menu from './Menu.astro'
+import { getVisibleSections, menuItems } from '@shared/onepager/sections/visibility'
+
+type Props = { title?: string; noindex?: boolean }
+
+const { title, noindex = false } = Astro.props
+const hasHeader = Astro.slots.has('header')
+const subpageMenu = hasHeader ? [] : menuItems(await getVisibleSections())
+
+const seo = {
+  title: title ? `${title} | ${META.title}` : META.title,
+  description: META.description,
+  image: `${Astro.site!.origin}${PngSocialSharingFallback.src}`,
+}
+---
+
+<!doctype html>
+<html lang="de" class="h-full motion-safe:scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <title>{seo.title}</title>
+    <meta property="og:title" content={seo.title} />
+    <meta name="twitter:title" content={seo.title} />
+
+    <meta name="description" content={seo.description} />
+    <meta property="og:description" content={seo.description} />
+    <meta name="twitter:description" content={seo.description} />
+
+    <meta name="image" content={seo.image} />
+    <meta property="og:image" content={seo.image} />
+    <meta name="twitter:image" content={seo.image} />
+
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="text-ink flex min-h-full flex-col bg-white text-base">
+    {
+      hasHeader ? (
+        <slot name="header" />
+      ) : (
+        <header class="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-[30px]">
+          <div
+            data-subpage-header
+            class="bg-accent-light flex items-center justify-between gap-4 rounded-[24px] px-6 py-4 lg:px-9 lg:py-6"
+          >
+            <a href="/" class="lg:text-lg">
+              <Brand />
+            </a>
+            <Menu items={subpageMenu} />
+          </div>
+        </header>
+      )
+    }
+    <main class="grow">
+      <slot />
+    </main>
+    <Footer />
+    <ScrollTopLink client:idle />
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+type Props = { items: { label: string; href: string }[] }
+
+const { items } = Astro.props
+---
+
+{
+  items.length > 0 && (
+    <>
+      <nav data-menu="desktop" aria-label="Seitenbereiche" class="hidden gap-6 lg:flex">
+        {items.map((item) => (
+          <a href={item.href} class="underline-offset-4 hover:underline">
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <details class="relative lg:hidden">
+        <summary class="inline-flex min-h-11 cursor-pointer touch-manipulation list-none items-center rounded-full bg-white px-4 text-sm font-semibold shadow-sm select-none [&::-webkit-details-marker]:hidden">
+          Menü
+        </summary>
+        <nav
+          data-menu="mobile"
+          aria-label="Seitenbereiche"
+          class="absolute right-0 z-10 mt-2 flex w-56 flex-col gap-1 rounded-2xl bg-white p-3 shadow-lg"
+        >
+          {items.map((item) => (
+            <a href={item.href} class="hover:bg-card active:bg-card rounded-lg px-3 py-2">
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </>
+  )
+}
