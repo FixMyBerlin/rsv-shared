@@ -1,0 +1,28 @@
+---
+import { META } from '@config/config'
+import { getOnepagerEntry } from '@shared/onepager/content'
+import Brand from '@shared/onepager/layouts/Brand.astro'
+import { Picture } from 'astro:assets'
+
+// Logo if the hero says so, otherwise the footer name or the site title
+const showLogo = (await getOnepagerEntry('homepageHero', 'index'))?.data.showLogo
+const logo = showLogo ? (await getOnepagerEntry('logoWebsite', 'index'))?.data : undefined
+const name = (await getOnepagerEntry('footer', 'index'))?.data.name?.trim() || undefined
+---
+
+{
+  logo ? (
+    <Picture
+      src={logo.image}
+      alt={logo.imageAlt?.trim() || name || META.title}
+      height={56}
+      densities={[1.5, 2]}
+      formats={['avif']}
+      fallbackFormat="webp"
+      pictureAttributes={{ class: 'contents' }}
+      class="h-10 w-auto lg:h-14"
+    />
+  ) : (
+    <Brand name={name} />
+  )
+}

@@ -10,8 +10,6 @@ import { keystaticLogosSponsorsConfig } from '@shared/cms/logosSponsors.keystati
 import { keystaticPrivacypolicypageConfig } from '@shared/cms/privacypolicypage.keystatic'
 import { keystaticRoutesegmentsConfig } from '@shared/cms/routesegments.keystatic'
 
-const NOT_USED = 'Wird im neuen Layout nicht verwendet.'
-
 // The map blocks link to the old route pages, so the one-pager editors leave them out
 const mdxBlocks = (imagePath: string) =>
   Object.fromEntries(
@@ -109,23 +107,67 @@ export const keystaticOnepagerHomepageConfig = singleton({
       'Inhalt unterhalb der Zitate',
       'Eigener Bereich ohne Überschrift. Erscheint nur, wenn hier Text steht.',
     ),
-    route: sectionFields('Bereich: Route & Abschnitte', entriesIn('Abschnitte')),
+    route: fields.object(
+      {
+        active: activeField(),
+        title: titleField(),
+        intro: introField(),
+        images: imagesField(),
+        showCards: fields.checkbox({
+          label: 'Abschnitte als Cards zeigen',
+          description: 'Ausgeschaltet stehen die Abschnitte nur in der Karte.',
+          defaultValue: true,
+        }),
+      },
+      { label: 'Bereich: Route & Abschnitte', description: entriesIn('Abschnitte') },
+    ),
+    bodyRoute: homepageMdx(
+      'Bereich Route: Text links (optional)',
+      'Steht unter Titel und Einleitung, die Bilder rechts daneben.',
+    ),
     map: sectionFields(
       'Bereich: Karte',
       'Die Linien kommen aus dem Trassenscout. Die Detailansicht zeigt die Texte aus „Abschnitte“.',
     ),
     facts: sectionFields('Bereich: Kennzahlen', entriesIn('Kennzahlen')),
-    titleMilestones: fields.text({ label: 'Bereich Zeitplan: Titel' }),
-    bodyAfterMilestones: homepageMdx('Bereich Zeitplan: Text rechts (optional)'),
     timeline: fields.object(
-      { active: activeField(), images: imagesField() },
-      { label: 'Bereich: Zeitplan (Titel und Text oben)', description: entriesIn('Zeitplan') },
+      { active: activeField(), title: titleField(), images: imagesField() },
+      { label: 'Bereich: Zeitplan', description: entriesIn('Zeitplan') },
+    ),
+    bodyTimeline: homepageMdx('Bereich Zeitplan: Text rechts (optional)'),
+    participation: fields.object(
+      {
+        active: activeField(),
+        title: titleField(),
+        intro: introField(),
+        download: fields.file({
+          label: 'Download',
+          description: 'Datei für den Button unter dem Text rechts, z. B. die Rohdaten.',
+          directory: 'public/downloads/participation',
+          publicPath: '/downloads/participation/',
+        }),
+        downloadLabel: fields.text({ label: 'Download: Button-Text' }),
+        facts: fields.array(
+          fields.object({
+            fact: fields.text({ label: 'Zahl', validation: { length: { min: 1 } } }),
+            subline: fields.text({ label: 'Bezeichnung' }),
+            description: fields.text({ label: 'Text' }),
+          }),
+          { label: 'Kennzahlen', itemLabel: (props) => props.fields.fact.value },
+        ),
+        images: imagesField(),
+      },
+      { label: 'Bereich: Bürgerbeteiligung' },
+    ),
+    bodyParticipation: homepageMdx(
+      'Bereich Bürgerbeteiligung: Text links (optional)',
+      'Steht unter den Kennzahlen, die Bilder rechts daneben.',
     ),
     faq: sectionFields('Bereich: FAQ', entriesIn('FAQ')),
-    titleLinks: fields.text({ label: 'Bereich Aktuelles: Titel' }),
     news: fields.object(
       {
         active: activeField(),
+        title: titleField(),
         variant: fields.select({
           label: 'Darstellung',
           description:
@@ -139,43 +181,39 @@ export const keystaticOnepagerHomepageConfig = singleton({
             'Nur bei der Darstellung „Cards“. Bei der Linkliste stehen rechts die Links.',
           multiline: true,
         }),
+        items: fields.array(
+          fields.object({
+            label: fields.text({
+              label: 'Titel',
+              description: 'Linktext in der Linkliste, Überschrift auf der Card.',
+              validation: { isRequired: true },
+            }),
+            href: fields.url({
+              label: 'URL',
+              description: 'Externer Link, öffnet in neuem Tab. Auf der Card: „Weiterlesen“.',
+              validation: { isRequired: true },
+            }),
+            date: fields.text({
+              label: 'Datum',
+              description:
+                'Z. B. April 2025. In der Linkliste vor dem Titel, auf der Card darüber.',
+            }),
+            text: fields.text({
+              label: 'Text',
+              description: 'Nur bei der Darstellung „Cards“.',
+              multiline: true,
+            }),
+          }),
+          {
+            label: 'Meldungen',
+            itemLabel: (props) => `${props.fields.label.value} (${props.fields.href.value})`,
+          },
+        ),
       },
-      { label: 'Bereich: Aktuelles (Titel oben, Links unten)' },
-    ),
-    links: fields.array(
-      fields.object({
-        label: fields.text({
-          label: 'Titel',
-          description: 'Linktext in der Linkliste, Überschrift auf der Card.',
-          validation: { isRequired: true },
-        }),
-        href: fields.url({
-          label: 'URL',
-          description: 'Externer Link, öffnet in neuem Tab. Auf der Card: „Weiterlesen“.',
-          validation: { isRequired: true },
-        }),
-        date: fields.text({
-          label: 'Datum',
-          description: 'Z. B. April 2025. In der Linkliste vor dem Titel, auf der Card darüber.',
-        }),
-        text: fields.text({
-          label: 'Text',
-          description: 'Nur bei der Darstellung „Cards“.',
-          multiline: true,
-        }),
-      }),
-      {
-        label: 'Bereich Aktuelles: Links',
-        itemLabel: (props) => `${props.fields.label.value} (${props.fields.href.value})`,
-      },
+      { label: 'Bereich: Aktuelles' },
     ),
     sponsors: sectionFields('Bereich: Gefördert und unterstützt durch', entriesIn('Förderer')),
     partners: sectionFields('Bereich: Projektpartner & Beteiligte', entriesIn('Projektpartner')),
-    active: fields.checkbox({
-      label: 'Menüpunkt anzeigen',
-      description: NOT_USED,
-      defaultValue: true,
-    }),
   },
 })
 
@@ -185,6 +223,12 @@ export const keystaticOnepagerHeroConfig = singleton({
   ...keystaticHomepageHeroConfig,
   label: 'Kopfbereich',
   schema: {
+    showLogo: fields.checkbox({
+      label: 'Logo statt Name',
+      description:
+        'Zeigt oben das Website-Logo (Startseite → Website Logo) statt des Projektnamens.',
+      defaultValue: false,
+    }),
     showMenu: fields.checkbox({
       label: 'Menü anzeigen',
       description:
@@ -208,11 +252,6 @@ export const keystaticOnepagerHeroConfig = singleton({
       validation: { isRequired: true },
     }),
     imageCopyright: keystaticHomepageHeroConfig.schema.imageCopyright,
-    waypoints: fields.array(fields.text({ label: 'Wegpunkte' }), {
-      label: 'Wegpunkt',
-      description: NOT_USED,
-      itemLabel: (props) => props.value,
-    }),
   },
 })
 
@@ -335,9 +374,10 @@ export const keystaticOnepagerRoutesegmentsConfig = collection({
 export const keystaticOnepagerFaqsConfig = collection({
   ...keystaticFaqsConfig,
   label: 'FAQ',
-  columns: ['title', 'category', 'order'],
+  columns: ['title', 'order'],
   schema: {
-    ...keystaticFaqsConfig.schema,
+    title: keystaticFaqsConfig.schema.title,
+    order: keystaticFaqsConfig.schema.order,
     body: fields.mdx({
       label: 'Text',
       components: mdxBlocks('faqs'),

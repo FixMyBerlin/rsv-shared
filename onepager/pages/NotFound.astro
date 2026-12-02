@@ -1,0 +1,17 @@
+---
+import Layout from '@shared/onepager/layouts/Layout.astro'
+---
+
+<Layout title="Seite nicht gefunden (404)" noindex>
+  <div data-not-found class="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-[30px] lg:py-14">
+    <p class="text-accent font-bold">404</p>
+    <h1 class="mt-2 text-3xl leading-tight font-bold lg:text-[40px]">Diese Seite gibt es nicht</h1>
+    <p class="mt-4 text-lg text-gray-700">Vielleicht ist ein Fehler in der URL?</p>
+    <a
+      href="/"
+      class="border-ink bg-button text-on-button mt-8 inline-block touch-manipulation rounded-full border-[1.5px] px-8 py-3 font-bold active:opacity-80"
+    >
+      Zur Startseite
+    </a>
+  </div>
+</Layout>

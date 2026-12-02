@@ -223,7 +223,7 @@ const panels = await Promise.all(
   const close = () => {
     const returnTo = opener
     selectSegment(null)
-    if (returnTo) returnTo.focus()
+    if (returnTo) returnTo.focus({ preventScroll: true })
     else mapRoot?.focus({ preventScroll: true })
   }
 
@@ -239,8 +239,8 @@ const panels = await Promise.all(
   document
     .querySelectorAll('[data-segment-close]')
     .forEach((button) => button.addEventListener('click', close))
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && getSelectedSegment()) close()
+  mapRoot?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.defaultPrevented && getSelectedSegment()) close()
   })
   // React renders the marker buttons later, so their clicks are caught on the document
   document.addEventListener(
@@ -256,6 +256,8 @@ const panels = await Promise.all(
   )
   document.querySelectorAll<HTMLAnchorElement>('[data-open-segment]').forEach((link) =>
     link.addEventListener('click', (event) => {
+      // Keep Cmd/Ctrl/Shift-click for opening the link in a new tab
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
       opener = link
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

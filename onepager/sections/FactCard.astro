@@ -1,0 +1,13 @@
+---
+type Props = { fact: string; subline?: string; description?: string }
+
+const { fact, subline, description } = Astro.props
+---
+
+<div data-card="fact" class="bg-card rounded-[24px] p-6">
+  <p class="text-accent text-[28px] leading-tight font-bold md:text-[34px] lg:text-3xl">
+    {fact}
+  </p>
+  {subline && <p class="mt-2 text-sm font-bold lg:text-base">{subline}</p>}
+  {description && <p class="mt-2 text-sm text-gray-600">{description}</p>}
+</div>

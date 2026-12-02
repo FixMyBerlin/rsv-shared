@@ -1,0 +1,17 @@
+/* Every colour the one-pager blocks use, with defaults; a site's config/theme.css overrides them */
+@theme {
+  --color-accent: #1d4ed8;
+  /* Light accent for the subpage header */
+  --color-accent-light: #bfdbfe;
+  /* Main button, e.g. "Karte ansehen" in the hero */
+  --color-button: #bfdbfe;
+  --color-on-button: #111827;
+  /* Layer over the hero image, keeps the title readable */
+  --color-hero-overlay: color-mix(in oklab, #fff 35%, transparent);
+  /* Text links, e.g. "Mehr erfahren" and "Weiterlesen" */
+  --color-link: #1d4ed8;
+  --color-link-hover: #1e3a8a;
+  --color-card: #f5f5f5;
+  --color-tint: #e5e7eb;
+  --color-ink: #111827;
+}

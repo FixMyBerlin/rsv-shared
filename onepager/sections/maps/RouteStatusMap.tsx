@@ -38,6 +38,7 @@ const SELECTED_LINE_COLOR =
     : '#111827'
 const SELECTED_MARKER_SHADOW = 'drop-shadow(0 6px 14px rgb(17 24 39 / 0.5))'
 const LOCALE = {
+  'Map.Title': 'Karte',
   'NavigationControl.ZoomIn': 'Hineinzoomen',
   'NavigationControl.ZoomOut': 'Herauszoomen',
   'AttributionControl.ToggleAttribution': 'Quellenangaben ein- oder ausblenden',
@@ -108,6 +109,9 @@ export const RouteStatusMap = ({ features, lineSegments, segmentTitles }: Props)
   }
 
   const handleClick = (event: MapLayerMouseEvent) => {
+    // A marker click also reaches the map; the marker button handles it
+    const target = event.originalEvent.target
+    if (target instanceof Element && target.closest('.maplibregl-marker')) return
     const id = event.features?.[0]?.properties?.subsectionSlug
     if (typeof id === 'string' && lineSegments[id]) selectSegment(lineSegments[id])
   }
@@ -131,6 +135,7 @@ export const RouteStatusMap = ({ features, lineSegments, segmentTitles }: Props)
         interactiveLayerIds={['route-lines-hit']}
         onLoad={(event) => {
           event.target.touchZoomRotate.disableRotation()
+          event.target.keyboard.disableRotation()
           setLoaded(true)
         }}
         onClick={handleClick}
@@ -215,7 +220,7 @@ export const RouteStatusMap = ({ features, lineSegments, segmentTitles }: Props)
                   <button
                     type="button"
                     data-segment-marker={segment}
-                    aria-label={`${status.label}: Details anzeigen`}
+                    aria-label={`${segmentTitles[segment] ?? 'Abschnitt'} (${status.label}): Details anzeigen`}
                     className="relative block cursor-pointer touch-manipulation p-1 select-none before:absolute before:-inset-1.5"
                     onClick={() => selectSegment(segment)}
                   >

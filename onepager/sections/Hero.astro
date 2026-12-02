@@ -1,5 +1,5 @@
 ---
-import Brand from '@shared/onepager/layouts/Brand.astro'
+import BrandMark from '@shared/onepager/layouts/BrandMark.astro'
 import Menu from '@shared/onepager/layouts/Menu.astro'
 import { Picture } from 'astro:assets'
 import { getOnepagerEntry } from '@shared/onepager/content'
@@ -29,7 +29,7 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
           class="absolute inset-0 -z-20 h-full w-full object-cover"
           pictureAttributes={{ class: 'contents' }}
         />
-        <div class="absolute inset-0 -z-10 bg-white/35" aria-hidden="true" />
+        <div class="bg-hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
 
         <div
           data-hero-bar
@@ -39,7 +39,7 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
           ]}
         >
           <a href="/" class="text-sm md:text-[16px] lg:text-xl">
-            <Brand />
+            <BrandMark />
           </a>
           {showMenu && <Menu items={menu} />}
         </div>
@@ -70,7 +70,7 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
               <a
                 data-hero-button
                 href={mapHref}
-                class="border-ink bg-accent-light touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+                class="border-ink bg-button text-on-button touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
               >
                 Karte ansehen
               </a>

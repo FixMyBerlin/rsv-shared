@@ -1,20 +1,40 @@
 ---
-import { getOnepagerEntry } from '@shared/onepager/content'
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
 import Section from '@shared/onepager/layouts/Section.astro'
+import ImageStack from '@shared/onepager/sections/ImageStack.astro'
 import { SEGMENT_PARAM } from '@shared/onepager/sections/maps/segmentSelection'
 import { getSegments } from '@shared/onepager/sections/maps/segments'
 import { anchor, hasText } from '@shared/onepager/sections/visibility'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
 
 type Props = { mapHref?: string }
 
 const { mapHref } = Astro.props
 const header = (await getOnepagerEntry('homepage', 'index'))?.data.route
+const textEntry = await getOnepagerEntry('homepage', 'bodyroute')
+const Text =
+  textEntry && hasText(textEntry.body) ? (await renderEntry(textEntry)).Content : undefined
+const images = header?.images ?? []
 const { segments } = await getSegments()
+const showCards = Boolean(header?.showCards) && segments.length > 0
 ---
 
 <Section id={anchor('route')} title={header?.title} intro={header?.intro}>
   {
-    segments.length > 0 && (
+    (Text || images.length > 0) && (
+      <div class:list={['grid gap-8 lg:grid-cols-5 lg:gap-x-[30px]', showCards && 'mb-12']}>
+        {Text && (
+          <div data-route-body class:list={[proseClasses, 'lg:col-span-3']}>
+            <Text components={mdxComponentsAstro} />
+          </div>
+        )}
+        {images.length > 0 && <ImageStack images={images} class="lg:col-span-2" />}
+      </div>
+    )
+  }
+  {
+    showCards && (
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-[30px]">
         {segments.map(({ entry, hasPanel, cardRows: rows }) => (
           <article data-card="route" class="bg-card flex flex-col rounded-[24px] p-6">
@@ -41,7 +61,7 @@ const { segments } = await getSegments()
                   rows.length > 0 ? 'mt-1 pt-3' : 'mt-auto pt-4',
                 ]}
               >
-                Mehr erfahren
+                Mehr erfahren<span class="sr-only">: {entry.data.title}</span>
               </a>
             )}
           </article>

@@ -1,3 +1,5 @@
+import { astroFaqsDefinition } from '@shared/cms/faqs.astro'
+import { basePath as faqsBasePath } from '@shared/cms/faqs.keystatic'
 import { astroHomepageDefinition } from '@shared/cms/homepage.astro'
 import { astroHomepageHeroDefinition } from '@shared/cms/homepageHero.astro'
 import { astroHomepageQuotesDefinition } from '@shared/cms/homepageQuotes.astro'
@@ -26,7 +28,7 @@ const schemaOf =
   }
 
 const section = z.object({
-  active: z.boolean().optional(),
+  active: z.boolean().default(true),
   title: z.string().optional(),
   intro: z.string().optional(),
 })
@@ -46,32 +48,51 @@ export const astroOnepagerHomepageDefinition = defineCollection({
   loader: loader(homepageBasePath, 'mdx'),
   schema: (ctx) =>
     schemaOf(astroHomepageDefinition)(ctx).extend({
-      links: z
-        .array(
-          z.object({
-            label: z.string(),
-            href: z.string(),
-            date: z.string().optional(),
-            text: z.string().optional(),
-          }),
-        )
-        .optional(),
-      overview: section.extend({ images: images(ctx) }).optional(),
-      quotes: section.optional(),
-      route: section.optional(),
-      map: section.optional(),
-      facts: section.optional(),
-      timeline: z.object({ active: z.boolean().optional(), images: images(ctx) }).optional(),
-      faq: section.optional(),
-      news: z
-        .object({
-          active: z.boolean().optional(),
-          variant: z.enum(newsVariants).optional(),
-          intro: z.string().optional(),
+      overview: section.extend({ images: images(ctx) }).default({}),
+      quotes: section.default({}),
+      route: section
+        .extend({ images: images(ctx), showCards: z.boolean().default(true) })
+        .default({}),
+      map: section.default({}),
+      facts: section.default({}),
+      timeline: section
+        .omit({ intro: true })
+        .extend({ images: images(ctx) })
+        .default({}),
+      participation: section
+        .extend({
+          download: z.string().nullish(),
+          downloadLabel: z.string().optional(),
+          facts: z
+            .array(
+              z.object({
+                fact: z.string(),
+                subline: z.string().optional(),
+                description: z.string().optional(),
+              }),
+            )
+            .optional(),
+          images: images(ctx),
         })
-        .optional(),
-      sponsors: section.optional(),
-      partners: section.optional(),
+        .default({}),
+      faq: section.default({}),
+      news: section
+        .extend({
+          variant: z.enum(newsVariants).default('links'),
+          items: z
+            .array(
+              z.object({
+                label: z.string(),
+                href: z.string(),
+                date: z.string().optional(),
+                text: z.string().optional(),
+              }),
+            )
+            .default([]),
+        })
+        .default({}),
+      sponsors: section.default({}),
+      partners: section.default({}),
     }),
 })
 
@@ -82,6 +103,8 @@ export const astroOnepagerHeroDefinition = defineCollection({
     // Keystatic no longer writes `participation`, so a saved hero falls back to "off"
     return shared.extend({
       participation: shared.shape.participation.default({ discriminant: false }),
+      waypoints: shared.shape.waypoints.default([]),
+      showLogo: z.boolean().optional(),
       showMenu: z.boolean().optional(),
     })
   },
@@ -140,4 +163,13 @@ export const astroFooterDefinition = defineCollection({
     contact: z.string().optional(),
     copyright: z.string().optional(),
   }),
+})
+
+// The one-pager doesn't group FAQ, so the category gets a default
+export const astroOnepagerFaqsDefinition = defineCollection({
+  loader: loader(faqsBasePath, 'mdx'),
+  schema: (ctx) => {
+    const shared = schemaOf(astroFaqsDefinition)(ctx)
+    return shared.extend({ category: shared.shape.category.default('Allgemein') })
+  },
 })

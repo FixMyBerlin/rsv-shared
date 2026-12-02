@@ -7,10 +7,10 @@ import { anchor, hasText } from '@shared/onepager/sections/visibility'
 import { proseClasses } from '@shared/onepager/text/proseClasses'
 
 const homepage = await getOnepagerEntry('homepage', 'index')
-const introEntry = await getOnepagerEntry('homepage', 'bodyaftermilestones')
+const introEntry = await getOnepagerEntry('homepage', 'bodytimeline')
 const Intro =
   introEntry && hasText(introEntry.body) ? (await renderEntry(introEntry)).Content : undefined
-const images = homepage?.data.timeline?.images ?? []
+const images = homepage?.data.timeline.images ?? []
 
 const sorted = (await getOnepagerCollection('homepageMilestones')).sort(
   (a, b) => a.data.position - b.data.position,
@@ -25,7 +25,7 @@ const milestones = await Promise.all(
 const lastDone = milestones.findLastIndex((milestone) => milestone.status === 'done')
 ---
 
-<Section id={anchor('timeline')} title={homepage?.data.titleMilestones}>
+<Section id={anchor('timeline')} title={homepage?.data.timeline.title}>
   {
     Intro && (
       <div slot="intro" class={proseClasses}>

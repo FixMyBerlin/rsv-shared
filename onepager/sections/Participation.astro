@@ -1,0 +1,59 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+import Section from '@shared/onepager/layouts/Section.astro'
+import FactCard from '@shared/onepager/sections/FactCard.astro'
+import { lgColumns } from '@shared/onepager/sections/grid'
+import ImageStack from '@shared/onepager/sections/ImageStack.astro'
+import { anchor, hasText } from '@shared/onepager/sections/visibility'
+import { proseClasses } from '@shared/onepager/text/proseClasses'
+
+const section = (await getOnepagerEntry('homepage', 'index'))?.data.participation
+const textEntry = await getOnepagerEntry('homepage', 'bodyparticipation')
+const Text =
+  textEntry && hasText(textEntry.body) ? (await renderEntry(textEntry)).Content : undefined
+const facts = section?.facts ?? []
+const images = section?.images ?? []
+const download = section?.download
+---
+
+<Section id={anchor('participation')} title={section?.title}>
+  {
+    (hasText(section?.intro) || download) && (
+      <Fragment slot="intro">
+        {hasText(section?.intro) && <p class="whitespace-pre-line">{section.intro}</p>}
+        {download && (
+          <a
+            data-download
+            href={download}
+            download
+            class="border-ink text-ink mt-6 inline-block touch-manipulation rounded-full border-[1.5px] bg-white px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+          >
+            {hasText(section?.downloadLabel) ? section.downloadLabel : 'Herunterladen'}
+          </a>
+        )}
+      </Fragment>
+    )
+  }
+  {
+    facts.length > 0 && (
+      <div class:list={['grid gap-4 sm:grid-cols-2 lg:gap-[30px]', lgColumns(facts.length)]}>
+        {facts.map((fact) => (
+          <FactCard {...fact} />
+        ))}
+      </div>
+    )
+  }
+  {
+    (Text || images.length > 0) && (
+      <div class:list={['grid gap-8 lg:grid-cols-5 lg:gap-x-[30px]', facts.length > 0 && 'mt-12']}>
+        {Text && (
+          <div data-participation-body class:list={[proseClasses, 'lg:col-span-3']}>
+            <Text components={mdxComponentsAstro} />
+          </div>
+        )}
+        {images.length > 0 && <ImageStack images={images} class="lg:col-span-2" />}
+      </div>
+    )
+  }
+</Section>

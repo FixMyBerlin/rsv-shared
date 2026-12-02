@@ -1,0 +1,22 @@
+---
+import { mdxComponentsAstro } from '@shared/cms/components/mdxComponentsAstro.astro'
+import { getOnepagerEntry, renderEntry } from '@shared/onepager/content'
+import LegalPage from '@shared/onepager/layouts/LegalPage.astro'
+import NotFound from '@shared/onepager/pages/NotFound.astro'
+
+type Props = { collection: 'imprintpage' | 'privacypolicypage'; proseClass?: string }
+
+const { collection, proseClass } = Astro.props
+const page = await getOnepagerEntry(collection, 'index')
+const Content = page ? (await renderEntry(page)).Content : undefined
+---
+
+{
+  page && Content ? (
+    <LegalPage title={page.data.title} proseClass={proseClass}>
+      <Content components={mdxComponentsAstro} />
+    </LegalPage>
+  ) : (
+    <NotFound />
+  )
+}

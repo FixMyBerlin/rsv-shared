@@ -9,6 +9,7 @@ export type SectionId =
   | 'map'
   | 'facts'
   | 'timeline'
+  | 'participation'
   | 'faq'
   | 'news'
   | 'sponsors'
@@ -22,6 +23,7 @@ export const SECTIONS: readonly { id: SectionId; anchor?: string; menuLabel?: st
   { id: 'map', anchor: 'karte', menuLabel: 'Karte' },
   { id: 'facts', anchor: 'kennzahlen' },
   { id: 'timeline', anchor: 'zeitplan', menuLabel: 'Zeitplan' },
+  { id: 'participation', anchor: 'beteiligung', menuLabel: 'Beteiligung' },
   { id: 'faq', anchor: 'faq' },
   { id: 'news', anchor: 'aktuelles', menuLabel: 'Aktuelles' },
   { id: 'sponsors', anchor: 'foerderer' },
@@ -40,12 +42,13 @@ export const menuItems = (visible: Set<SectionId>) =>
       : [],
   )
 
-const isOn = (section?: { active?: boolean }) => section?.active !== false
-
 export const getVisibleSections = async () => {
   const homepage = await getOnepagerEntry('homepage', 'index')
   const afterQuotes = await getOnepagerEntry('homepage', 'bodyafterquotes')
+  const routeText = await getOnepagerEntry('homepage', 'bodyroute')
+  const participationText = await getOnepagerEntry('homepage', 'bodyparticipation')
   const data = homepage?.data
+  if (!data) return new Set<SectionId>()
   const [quotes, segments, geometries, facts, milestones, faqs, sponsors, partners] =
     await Promise.all([
       getOnepagerCollection('onepagerQuotes'),
@@ -58,19 +61,34 @@ export const getVisibleSections = async () => {
       getOnepagerCollection('logosPartners'),
     ])
 
+  const { route, participation } = data
   const visible: Record<SectionId, boolean> = {
     overview:
-      isOn(data?.overview) && (hasText(homepage?.body) || Boolean(data?.overview?.images?.length)),
-    quotes: isOn(data?.quotes) && quotes.length > 0,
+      data.overview.active && (hasText(homepage?.body) || Boolean(data.overview.images?.length)),
+    quotes: data.quotes.active && quotes.length > 0,
     bodyAfterQuotes: hasText(afterQuotes?.body),
-    route: isOn(data?.route) && (segments.length > 0 || hasText(data?.route?.title)),
-    map: isOn(data?.map) && geometries.length > 0,
-    facts: isOn(data?.facts) && facts.length > 0,
-    timeline: isOn(data?.timeline) && milestones.length > 0,
-    faq: isOn(data?.faq) && faqs.length > 0,
-    news: isOn(data?.news) && Boolean(data?.links?.length),
-    sponsors: isOn(data?.sponsors) && sponsors.length > 0,
-    partners: isOn(data?.partners) && partners.length > 0,
+    route:
+      route.active &&
+      (hasText(route.title) ||
+        hasText(route.intro) ||
+        hasText(routeText?.body) ||
+        Boolean(route.images?.length) ||
+        (route.showCards && segments.length > 0)),
+    map: data.map.active && geometries.length > 0,
+    facts: data.facts.active && facts.length > 0,
+    timeline: data.timeline.active && milestones.length > 0,
+    participation:
+      participation.active &&
+      (hasText(participation.title) ||
+        hasText(participation.intro) ||
+        hasText(participationText?.body) ||
+        Boolean(participation.download) ||
+        Boolean(participation.facts?.length) ||
+        Boolean(participation.images?.length)),
+    faq: data.faq.active && faqs.length > 0,
+    news: data.news.active && data.news.items.length > 0,
+    sponsors: data.sponsors.active && sponsors.length > 0,
+    partners: data.partners.active && partners.length > 0,
   }
 
   return new Set(SECTIONS.map((section) => section.id).filter((id) => visible[id]))

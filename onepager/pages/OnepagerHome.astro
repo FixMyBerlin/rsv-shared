@@ -1,0 +1,40 @@
+---
+import { getOnepagerEntry } from '@shared/onepager/content'
+import Layout from '@shared/onepager/layouts/Layout.astro'
+import BodyAfterQuotes from '@shared/onepager/sections/BodyAfterQuotes.astro'
+import Facts from '@shared/onepager/sections/Facts.astro'
+import Faq from '@shared/onepager/sections/Faq.astro'
+import Hero from '@shared/onepager/sections/Hero.astro'
+import MapSection from '@shared/onepager/sections/MapSection.astro'
+import News from '@shared/onepager/sections/News.astro'
+import Overview from '@shared/onepager/sections/Overview.astro'
+import Participation from '@shared/onepager/sections/Participation.astro'
+import Partners from '@shared/onepager/sections/Partners.astro'
+import Quotes from '@shared/onepager/sections/Quotes.astro'
+import Route from '@shared/onepager/sections/Route.astro'
+import Sponsors from '@shared/onepager/sections/Sponsors.astro'
+import Timeline from '@shared/onepager/sections/Timeline.astro'
+import { anchor, getVisibleSections, menuItems } from '@shared/onepager/sections/visibility'
+
+const homepage = await getOnepagerEntry('homepage', 'index')
+const visible = await getVisibleSections()
+
+const overviewHref = visible.has('overview') ? `#${anchor('overview')}` : undefined
+const mapHref = visible.has('map') ? `#${anchor('map')}` : undefined
+---
+
+<Layout title={homepage?.data.title}>
+  <Hero slot="header" overviewHref={overviewHref} mapHref={mapHref} menu={menuItems(visible)} />
+  {visible.has('overview') && <Overview />}
+  {visible.has('quotes') && <Quotes />}
+  {visible.has('bodyAfterQuotes') && <BodyAfterQuotes />}
+  {visible.has('route') && <Route mapHref={mapHref} />}
+  {visible.has('map') && <MapSection />}
+  {visible.has('facts') && <Facts />}
+  {visible.has('timeline') && <Timeline />}
+  {visible.has('participation') && <Participation />}
+  {visible.has('faq') && <Faq />}
+  {visible.has('news') && <News />}
+  {visible.has('sponsors') && <Sponsors />}
+  {visible.has('partners') && <Partners />}
+</Layout>

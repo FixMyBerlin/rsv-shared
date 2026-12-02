@@ -4,13 +4,13 @@ import { anchor, hasText } from '@shared/onepager/sections/visibility'
 import { getOnepagerEntry } from '@shared/onepager/content'
 
 const data = (await getOnepagerEntry('homepage', 'index'))?.data
-const links = data?.links ?? []
+const links = data?.news.items ?? []
 const external = { target: '_blank', rel: 'noopener noreferrer' }
 ---
 
 {
-  data?.news?.variant === 'cards' ? (
-    <Section id={anchor('news')} title={data.titleLinks} intro={data.news.intro}>
+  data?.news.variant === 'cards' ? (
+    <Section id={anchor('news')} title={data.news.title} intro={data.news.intro}>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-[30px]">
         {links.map((link) => (
           <article data-card="news" class="bg-card flex flex-col rounded-[24px] p-6 lg:p-8">
@@ -32,7 +32,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' }
       </div>
     </Section>
   ) : (
-    <Section id={anchor('news')} title={data?.titleLinks}>
+    <Section id={anchor('news')} title={data?.news.title}>
       <ul slot="intro" data-news-links class="flex flex-col gap-3">
         {links.map((link) => (
           <li>

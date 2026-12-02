@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import '../shared/onepager/theme.css';
+
+/* Brand colours; every token and its default is in shared/onepager/theme.css */
+@theme {
+  --font-sans: 'Red Hat Display Variable', sans-serif;
+  --color-accent: #1d4ed8;
+  --color-accent-light: #bfdbfe;
+  --color-button: #1d4ed8;
+  --color-on-button: #ffffff;
+}

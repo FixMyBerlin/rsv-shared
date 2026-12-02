@@ -19,7 +19,7 @@ const navClass =
 <Section id={anchor('quotes')} title={header?.title} intro={header?.intro}>
   <section data-quote-slider aria-roledescription="Karussell" aria-label="Zitate">
     {/* Slides share one grid cell, so the card keeps the tallest height */}
-    <div class="grid">
+    <div class="grid" aria-live="polite">
       {
         quotes.map(({ data }, index) => (
           <figure
@@ -93,7 +93,7 @@ const navClass =
                 />
               ))}
             </div>
-            <p aria-live="polite">
+            <p>
               <span data-quote-current>01</span> / {pad(quotes.length)}
             </p>
           </div>

@@ -1,31 +1,8 @@
-import { astroFaqsDefinition } from '@shared/cms/faqs.astro'
-import { astroHomepageFactsDefinition } from '@shared/cms/homepageFacts.astro'
-import { astroHomepageMilestonesDefinition } from '@shared/cms/homepageMilestones.astro'
-import {
-  astroFooterDefinition,
-  astroOnepagerHeroDefinition,
-  astroOnepagerHomepageDefinition,
-  astroOnepagerPartnersDefinition,
-  astroOnepagerQuotesDefinition,
-  astroOnepagerRoutesegmentsDefinition,
-  astroOnepagerSponsorsDefinition,
-} from '@shared/onepager/cms/astro'
+import type { onepagerCollections } from '@shared/onepager/cms/collections'
 import type { z } from 'astro/zod'
 import { getCollection, getEntry, render } from 'astro:content'
 
-// Collection names a one-pager site registers in its src/content.config.ts
-type Definitions = {
-  homepage: typeof astroOnepagerHomepageDefinition
-  homepageHero: typeof astroOnepagerHeroDefinition
-  footer: typeof astroFooterDefinition
-  onepagerQuotes: typeof astroOnepagerQuotesDefinition
-  homepageFacts: typeof astroHomepageFactsDefinition
-  homepageMilestones: typeof astroHomepageMilestonesDefinition
-  logosSponsors: typeof astroOnepagerSponsorsDefinition
-  logosPartners: typeof astroOnepagerPartnersDefinition
-  routesegments: typeof astroOnepagerRoutesegmentsDefinition
-  faqs: typeof astroFaqsDefinition
-}
+type Definitions = typeof onepagerCollections
 
 type CollectionName = keyof Definitions
 type SchemaOf<S> = S extends (ctx: never) => infer R ? R : S
