@@ -55,6 +55,23 @@ const items = await Promise.all(
 </Section>
 
 <style>
+  /* Height slides open and closed where the browser supports ::details-content, elsewhere it jumps */
+  details {
+    interpolate-size: allow-keywords;
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 250ms ease-out,
+      content-visibility 250ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
   details[open] > .faq-answer {
     animation: faq-answer-in 200ms ease-out;
   }
@@ -67,6 +84,10 @@ const items = await Promise.all(
   }
 
   @media (prefers-reduced-motion: reduce) {
+    details::details-content {
+      transition: none;
+    }
+
     details[open] > .faq-answer {
       animation: none;
     }
