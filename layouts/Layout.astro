@@ -58,11 +58,11 @@ const navigation = await buildNavigation()
 
     <ClientRouter />
     <script>
-      // Matomo: Track page views with ClientRouter active
+      // Matomo: track client-side navigations; astro-matomo already tracks the first page load
       // https://github.com/felix-berlin/astro-matomo/issues/42
       import { USE_MATOMO } from '@config/config'
       if (USE_MATOMO === true) {
-        document.addEventListener('astro:page-load', () => {
+        document.addEventListener('astro:after-swap', () => {
           window._paq = window._paq || []
           window._paq.push(['setDocumentTitle', document.title])
           window._paq.push(['trackPageView'])

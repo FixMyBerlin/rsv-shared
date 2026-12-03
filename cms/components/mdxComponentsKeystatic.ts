@@ -5,6 +5,7 @@ import { keystaticImageSingleHorizontalConfig } from './ImageSingleHorizontal/ke
 import { keystaticImageSingleSquareConfig } from './ImageSingleSquare/keystatic.ImageSingleSquare.config'
 import { keystaticImageSingleVerticalConfig } from './ImageSingleVertical/keystatic.ImageSingleVertical.config'
 import { keystaticMapImageConfig } from './MapImage/keystatic.mapImage.config'
+import { keystaticMatomoOptOutConfig } from './MatomoOptOut/keystatic.matomoOptOut.config'
 
 import { MapConfig } from './Map/keystatic.map.config'
 import { keystaticYouTubePreviewConfig } from './YoutubePreview/keystatic.youtubePreview.config'
@@ -20,5 +21,6 @@ export const mdxComponentsKeystatic = (imagePath: string) => {
     ImageSingleSquare: keystaticImageSingleSquareConfig(imagePath),
     ImageDouble: keystaticImageDoubleConfig(imagePath),
     Map: MapConfig,
+    MatomoOptOut: keystaticMatomoOptOutConfig,
   }
 }

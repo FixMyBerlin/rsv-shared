@@ -1,0 +1,23 @@
+---
+import { ASTRO_ENV } from 'astro:env/client'
+
+// Matomo's own JavaScript opt-out; it fills the div and stores the choice in a first-party cookie
+const divId = 'matomo-opt-out'
+const src = `https://s.fixmycity.de/index.php?module=CoreAdminHome&action=optOutJS&divId=${divId}&language=de&showIntro=1`
+---
+
+{
+  ASTRO_ENV === 'production' ? (
+    <>
+      <div
+        id={divId}
+        class="not-prose my-6 min-h-24 rounded-md border border-gray-200 bg-white px-4 py-3 text-sm [&_input]:mr-2 [&_p]:mt-0"
+      />
+      <script is:inline async src={src} />
+    </>
+  ) : (
+    <p class="not-prose my-6 rounded-md bg-gray-100 px-4 py-3 text-sm text-gray-500">
+      Matomo-Opt-out wird nur auf der Live-Seite geladen.
+    </p>
+  )
+}
