@@ -56,7 +56,10 @@ const showText = items.some((item) => hasText(item.role) || hasText(item.descrip
             </div>
             {showText && (
               <>
-                <p data-logo-name class="mt-4 text-[16px]/6 font-bold md:text-lg lg:text-base">
+                <p
+                  data-logo-name
+                  class="mt-4 text-base leading-tight font-bold md:text-lg lg:text-base"
+                >
                   {hasText(item.name) ? item.name : item.imageAlt}
                 </p>
                 {hasText(item.role) && <p class="text-accent mt-1 text-sm">{item.role}</p>}

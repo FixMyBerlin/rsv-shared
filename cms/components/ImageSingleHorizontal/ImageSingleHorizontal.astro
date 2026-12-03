@@ -28,7 +28,8 @@ const position =
         ratio === '4/3' && 'aspect-4/3',
         ratio === '9/4' && 'aspect-9/4',
         ratio === 'pano' && 'aspect-16/9',
-        'w-full overflow-hidden rounded-sm object-cover',
+        'w-full overflow-hidden rounded-sm',
+        ratio !== 'original' && 'object-cover',
       ]}
       pictureAttributes={{ class: 'not-prose' }}
       src={image}

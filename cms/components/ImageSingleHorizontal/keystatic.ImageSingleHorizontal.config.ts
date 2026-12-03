@@ -35,6 +35,9 @@ export type ImageSingleHorizontal = {
     | {
         discriminant: 'pano'
       }
+    | {
+        discriminant: 'original'
+      }
 }
 
 export const keystaticImageSingleHorizontalConfig = (imagePath: string) =>
@@ -62,6 +65,7 @@ export const keystaticImageSingleHorizontalConfig = (imagePath: string) =>
             { label: '4:3', value: '4/3' },
             { label: '9:4', value: '9/4' },
             { label: '16:9', value: 'pano' },
+            { label: 'Original (ganzes Bild)', value: 'original' },
           ],
           defaultValue: '4/3',
         }),
@@ -116,6 +120,7 @@ export const keystaticImageSingleHorizontalConfig = (imagePath: string) =>
           ),
           '9/4': fields.empty(),
           pano: fields.empty(),
+          original: fields.empty(),
         },
       ),
     },

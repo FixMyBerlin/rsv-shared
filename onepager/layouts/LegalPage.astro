@@ -1,13 +1,14 @@
 ---
 import Layout from '@shared/onepager/layouts/Layout.astro'
 import Partners from '@shared/onepager/sections/Partners.astro'
+import Sponsors from '@shared/onepager/sections/Sponsors.astro'
 import { getVisibleSections } from '@shared/onepager/sections/visibility'
 import { proseClasses } from '@shared/onepager/text/proseClasses'
 
 type Props = { title: string; proseClass?: string }
 
 const { title, proseClass } = Astro.props
-const showPartners = (await getVisibleSections()).has('partners')
+const visible = await getVisibleSections()
 ---
 
 <Layout title={title} noindex>
@@ -20,5 +21,6 @@ const showPartners = (await getVisibleSections()).has('partners')
       <slot name="after" />
     </div>
   </article>
-  {showPartners && <Partners />}
+  {visible.has('sponsors') && <Sponsors />}
+  {visible.has('partners') && <Partners />}
 </Layout>

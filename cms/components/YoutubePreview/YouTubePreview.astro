@@ -13,7 +13,7 @@ const image = getImage(previewImage)
 <LinkExternal
   href={link}
   className={clsx(
-    'group relative flex aspect-video w-full items-center justify-center overflow-clip rounded-md',
+    'group relative isolate flex aspect-video w-full items-center justify-center overflow-clip rounded-md',
     'my-8',
   )}
 >
@@ -22,16 +22,14 @@ const image = getImage(previewImage)
   >
     <PlayIcon class="ml-2 h-14 w-14 transition-all group-hover:h-20 group-hover:w-20" />
   </div>
-  <picture class="absolute inset-0 -z-10">
-    <Picture
-      src={image}
-      alt=""
-      class="mb-0! w-full"
-      pictureAttributes={{ class: 'not-prose w-full' }}
-      width={960}
-      densities={[1.5, 2]}
-      formats={['avif']}
-      fallbackFormat="webp"
-    />
-  </picture>
+  <Picture
+    src={image}
+    alt=""
+    class="absolute inset-0 -z-10 m-0! h-full w-full object-cover"
+    pictureAttributes={{ class: 'not-prose' }}
+    width={960}
+    densities={[1.5, 2]}
+    formats={['avif']}
+    fallbackFormat="webp"
+  />
 </LinkExternal>
