@@ -1,34 +1,8 @@
+import { SECTIONS, type SectionId } from '@shared/onepager/blocks'
 import { getOnepagerCollection, getOnepagerEntry } from '@shared/onepager/content'
 import { getRouteLines } from '@shared/onepager/sections/maps/routeLines'
 
-export type SectionId =
-  | 'overview'
-  | 'quotes'
-  | 'bodyAfterQuotes'
-  | 'route'
-  | 'map'
-  | 'facts'
-  | 'timeline'
-  | 'participation'
-  | 'faq'
-  | 'news'
-  | 'sponsors'
-  | 'partners'
-
-export const SECTIONS: readonly { id: SectionId; anchor?: string; menuLabel?: string }[] = [
-  { id: 'overview', anchor: 'projektuebersicht', menuLabel: 'Projektübersicht' },
-  { id: 'quotes', anchor: 'stimmen' },
-  { id: 'bodyAfterQuotes' },
-  { id: 'route', anchor: 'route', menuLabel: 'Route' },
-  { id: 'map', anchor: 'karte', menuLabel: 'Karte' },
-  { id: 'facts', anchor: 'kennzahlen' },
-  { id: 'timeline', anchor: 'zeitplan', menuLabel: 'Zeitplan' },
-  { id: 'participation', anchor: 'beteiligung', menuLabel: 'Beteiligung' },
-  { id: 'faq', anchor: 'faq' },
-  { id: 'news', anchor: 'aktuelles', menuLabel: 'Aktuelles' },
-  { id: 'sponsors', anchor: 'foerderer' },
-  { id: 'partners', anchor: 'projektpartner', menuLabel: 'Projektpartner' },
-]
+export { SECTIONS, type SectionId }
 
 export const anchor = (id: SectionId) => SECTIONS.find((section) => section.id === id)?.anchor
 

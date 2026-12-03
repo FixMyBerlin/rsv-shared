@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+@import '../shared/onepager/theme.css';
+
+@theme {
+  --font-sans: 'Red Hat Display Variable', sans-serif;
+
+  /* One-pager colors */
+  --color-accent: #e05a00;
+  /* Lighter orange for buttons with dark text and the subpage header */
+  --color-accent-light: #fb923c;
+  /* Main button, e.g. "Karte ansehen" in the hero */
+  --color-button: #fb923c;
+  --color-on-button: #111827;
+  /* White layer over the hero image, keeps the title readable */
+  --color-hero-overlay: color-mix(in oklab, #fff 35%, transparent);
+  /* Text links, e.g. "Mehr erfahren" and "Weiterlesen" */
+  --color-link: #0086ee;
+  --color-link-hover: #02508d;
+  --color-card: #f5f5f5;
+  --color-tint: #dbebf9;
+  --color-ink: #111827;
+}

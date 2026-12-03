@@ -15,6 +15,7 @@ Standard building blocks for RSV one-pager sites. Every site uses the same block
 | `config/config.ts`                               | `META` (site title, description), `BASE_CONFIG` (repo name, Trassenscout API URL)           |
 | `config/map.ts`                                  | `MAP_CONFIG`, optional `SELECTED_LINE_COLOR`                                                |
 | `config/styles.ts`                               | Map status colours                                                                          |
+| `astro.config.mjs`                               | `onepagerMcp()` next to `keystatic()`, server builds only (see `shared/mcp/README.md`)      |
 
 ## New site checklist
 
@@ -26,6 +27,7 @@ Standard building blocks for RSV one-pager sites. Every site uses the same block
    - GitHub App with the site's callback URL `https://<site>/api/keystatic/github/oauth/callback`
    - env `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`, `KEYSTATIC_STORAGE_KIND=github`, `ASTRO_OUTPUT_MODE=server`, `ASTRO_USE_NETLIFY_ADAPTER=true`
    - `astro.config.mjs` needs `vite.ssr.noExternal: ['@keystatic/core', '@keystar/ui', '@react-aria/i18n']`, otherwise the login returns 500
+   - MCP for editors: env `MCP_BRANCH` with the staging branch (never the production branch)
 6. Fill the content in Keystatic; sections without content stay hidden.
 
 ## Branding
@@ -36,7 +38,7 @@ All colour tokens and their defaults are in `theme.css`. A site overrides what d
 
 1. Fields: `cms/keystatic.ts` (form) and `cms/astro.ts` (schema). Defaults belong in the schema.
 2. Component in `sections/`, reading content only through `content.ts`.
-3. Visibility and menu entry in `sections/visibility.ts`, render order in `pages/OnepagerHome.astro`.
+3. Id, anchor and menu label in `blocks.ts` (`SECTIONS`), plus its switch and content entries (`BLOCKS`, used by the MCP); visibility in `sections/visibility.ts`; render order in `pages/OnepagerHome.astro`.
 
 Sites get the block with their next shared update; no site file changes.
 
