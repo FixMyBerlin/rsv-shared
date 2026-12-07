@@ -19,7 +19,7 @@ Copy the token. It's personal: don't share it, and revoke it on GitHub when you 
 
 ### 2. Add the server to your client
 
-Replace `<cms-site>` with the site's CMS address (for example `cms-rs8.netlify.app`) and `<token>` with your token.
+Replace `<cms-site>` with the site's CMS address on Netlify and `<token>` with your token.
 
 Cursor (`~/.cursor/mcp.json`):
 

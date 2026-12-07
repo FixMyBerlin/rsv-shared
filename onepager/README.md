@@ -19,7 +19,7 @@ Standard building blocks for RSV one-pager sites. Every site uses the same block
 
 ## New site checklist
 
-1. Copy an existing one-pager repo (e.g. B68) without `src/content` and `src/content_cache`.
+1. Copy an existing one-pager site repo (its `src/pages/index.astro` renders `<OnepagerHome />`) without `src/content` and `src/content_cache`.
 2. Copy `shared/onepager/starter/src` into the new repo's `src`, and `starter/config/theme.css` to `config/theme.css`.
 3. Set `config/config.ts`, `config/map.ts`, `config/styles.ts`, the brand tokens and `public/favicon.png`.
 4. Set `TRASSENSCOUT_PROJECT_API_URL`; the build fails if that API doesn't answer.
@@ -45,8 +45,8 @@ Sites get the block with their next shared update; no site file changes.
 ## Rules
 
 - Runtime code (the MCP) imports `cms/contentCollections.ts`, never `cms/collections.ts`: the route geometries fetch from Trassenscout and write files when imported.
-- Blocks read content only through `content.ts`. Older sites (RS8 `main`, FRM7, RS21) don't define the one-pager collections but type-check all of `shared/`.
+- Blocks read content only through `content.ts`. Sites still on the old multi-page layout don't define the one-pager collections but type-check all of `shared/`.
 - No brand colours in blocks; use tokens.
-- Before pushing shared: type-check, lint and build RS8 `main`, FRM7 and RS21 against the new shared, and compare the one-pager sites' output with the last build.
+- Before pushing shared: type-check, lint and build every site that uses `shared/` against the new shared, and compare the one-pager sites' output with the last build.
 - Removing a Keystatic field also means removing its key from all content files, otherwise Keystatic can't open the entry.
 - After schema changes in shared, restart dev with `npx astro dev --force` (the content cache doesn't notice them).
