@@ -44,6 +44,7 @@ Sites get the block with their next shared update; no site file changes.
 
 ## Rules
 
+- Runtime code (the MCP) imports `cms/contentCollections.ts`, never `cms/collections.ts`: the route geometries fetch from Trassenscout and write files when imported.
 - Blocks read content only through `content.ts`. Older sites (RS8 `main`, FRM7, RS21) don't define the one-pager collections but type-check all of `shared/`.
 - No brand colours in blocks; use tokens.
 - Before pushing shared: type-check, lint and build RS8 `main`, FRM7 and RS21 against the new shared, and compare the one-pager sites' output with the last build.

@@ -1,4 +1,4 @@
-import { onepagerCollections } from '@shared/onepager/cms/collections'
+import { onepagerContentCollections } from '@shared/onepager/cms/contentCollections'
 import sharedTheme from '@shared/onepager/theme.css?raw'
 import type { APIRoute } from 'astro'
 import config from 'virtual:keystatic-config'
@@ -10,7 +10,7 @@ import { handleMcp } from './rpc'
 
 export const prerender = false
 
-const site = createSite(config, onepagerCollections, sharedTheme)
+const site = createSite(config, onepagerContentCollections, sharedTheme)
 const serverName = `rsv-onepager-${(config.ui?.brand?.name ?? 'site').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
 
 // astro dev edits the working tree; deployed sites commit to MCP_BRANCH with the caller's token

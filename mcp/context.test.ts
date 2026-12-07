@@ -30,6 +30,13 @@ describe('createSite', () => {
     }
   })
 
+  test('leaves out the route geometries, which fetch and write files on import', async () => {
+    const site = await loadTestSite()
+    expect(site.astro.routegeometries).toBeUndefined()
+    const route = await Bun.file(new URL('./route.ts', import.meta.url)).text()
+    expect(route).not.toContain('cms/collections')
+  })
+
   test('reads token defaults', async () => {
     const site = await loadTestSite()
     expect(site.tokenDefaults['--color-accent']).toBe('#1d4ed8')

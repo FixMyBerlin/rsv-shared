@@ -40,9 +40,11 @@ export const loadTestSite = () => {
     registerAstroStubs()
     const root = process.cwd()
     const config = (await import(join(root, 'keystatic.config.tsx'))).default as Config
-    const { onepagerCollections } = await import(join(root, 'shared/onepager/cms/collections.ts'))
+    const { onepagerContentCollections } = await import(
+      join(root, 'shared/onepager/cms/contentCollections.ts')
+    )
     const themeCss = await readFile(join(root, 'shared/onepager/theme.css'), 'utf8')
-    return createSite(config, onepagerCollections, themeCss)
+    return createSite(config, onepagerContentCollections, themeCss)
   })()
   return cached
 }
