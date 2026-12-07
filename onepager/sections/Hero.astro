@@ -87,17 +87,17 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
 }
 
 <style>
-  /* White outline keeps the text readable on the illustration */
+  /* White outline for readability, painted behind the letters */
   .hero-text h1,
   .hero-text p {
-    text-shadow:
-      -2px -2px 0 #fff,
-      0 -2px 0 #fff,
-      2px -2px 0 #fff,
-      2px 0 0 #fff,
-      2px 2px 0 #fff,
-      0 2px 0 #fff,
-      -2px 2px 0 #fff,
-      -2px 0 0 #fff;
+    paint-order: stroke fill;
+  }
+
+  .hero-text h1 {
+    -webkit-text-stroke: 6px #fff;
+  }
+
+  .hero-text p {
+    -webkit-text-stroke: 4px #fff;
   }
 </style>
