@@ -1,6 +1,8 @@
 ---
 import BrandMark from '@shared/onepager/layouts/BrandMark.astro'
 import Menu from '@shared/onepager/layouts/Menu.astro'
+import HeroButtons from '@shared/onepager/sections/HeroButtons.astro'
+import HeroSplit from '@shared/onepager/sections/HeroSplit.astro'
 import { Picture } from 'astro:assets'
 import { getOnepagerEntry } from '@shared/onepager/content'
 
@@ -16,7 +18,20 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
 ---
 
 {
-  hero && (
+  hero?.layout === 'split' && (
+    <HeroSplit
+      title={hero.title1}
+      text={hero.title2}
+      image={hero.image}
+      imageCopyright={hero.imageCopyright}
+      overviewHref={overviewHref}
+      mapHref={mapHref}
+      menu={showMenu ? menu : []}
+    />
+  )
+}
+{
+  hero && hero.layout !== 'split' && (
     <header data-hero class="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-[30px]">
       <div class="relative isolate flex min-h-[560px] flex-col overflow-hidden rounded-[24px] lg:min-h-[720px]">
         <Picture
@@ -55,28 +70,13 @@ const showMenu = Boolean(hero?.showMenu) && menu.length > 0
           )}
         </div>
 
-        {(overviewHref || mapHref) && (
-          <div class="flex flex-wrap justify-center gap-3 px-5 pb-8 lg:gap-6 lg:pb-12">
-            {overviewHref && (
-              <a
-                data-hero-button
-                href={overviewHref}
-                class="border-ink bg-card touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
-              >
-                Zur Projektübersicht
-              </a>
-            )}
-            {mapHref && (
-              <a
-                data-hero-button
-                href={mapHref}
-                class="border-ink bg-button text-on-button touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
-              >
-                Karte ansehen
-              </a>
-            )}
-          </div>
-        )}
+        <HeroButtons
+          overviewHref={overviewHref}
+          overviewLabel="Zur Projektübersicht"
+          mapHref={mapHref}
+          mapLabel="Karte ansehen"
+          class="justify-center gap-3 px-5 pb-8 lg:gap-6 lg:pb-12"
+        />
 
         {hero.imageCopyright && (
           <p class="text-ink/70 px-5 pb-3 text-xs lg:px-8">{hero.imageCopyright}</p>

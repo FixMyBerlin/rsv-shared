@@ -34,6 +34,13 @@ Standard building blocks for RSV one-pager sites. Every site uses the same block
 
 All colour tokens and their defaults are in `theme.css`. A site overrides what differs, usually `accent`, `accent-light`, `button`, `on-button`, `link`, `tint` and `hero-overlay`. Logo instead of the site name: "Logo statt Name" in the hero and an image under "Website Logo".
 
+## Layout options
+
+Set in Keystatic, the defaults are the first value:
+
+- Hero, "Darstellung": image as background with the text on it, or text on the left and the image on the right
+- All sections, "Titel und Einleitung": intro beside the title, or below it
+
 ## Adding a block
 
 1. Fields: `cms/keystatic.ts` (form) and `cms/astro.ts` (schema). Defaults belong in the schema.

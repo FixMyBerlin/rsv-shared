@@ -12,7 +12,9 @@ import { defineCollection, type SchemaContext } from 'astro:content'
 import {
   footerBasePath,
   heroBasePath,
+  heroLayouts,
   homepageBasePath,
+  introLayouts,
   newsVariants,
   partnersBasePath,
   quotesBasePath,
@@ -48,6 +50,7 @@ export const astroOnepagerHomepageDefinition = defineCollection({
   loader: loader(homepageBasePath, 'mdx'),
   schema: (ctx) =>
     schemaOf(astroHomepageDefinition)(ctx).extend({
+      introLayout: z.enum(introLayouts).default('beside'),
       overview: section.extend({ images: images(ctx) }).default({}),
       quotes: section.default({}),
       route: section
@@ -104,6 +107,7 @@ export const astroOnepagerHeroDefinition = defineCollection({
     return shared.extend({
       participation: shared.shape.participation.default({ discriminant: false }),
       waypoints: shared.shape.waypoints.default([]),
+      layout: z.enum(heroLayouts).default('background'),
       showLogo: z.boolean().optional(),
       showMenu: z.boolean().optional(),
     })

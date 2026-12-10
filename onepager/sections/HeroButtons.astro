@@ -1,0 +1,36 @@
+---
+type Props = {
+  overviewHref?: string
+  overviewLabel: string
+  mapHref?: string
+  mapLabel: string
+  class?: string
+}
+
+const { overviewHref, overviewLabel, mapHref, mapLabel, class: className } = Astro.props
+---
+
+{
+  (overviewHref || mapHref) && (
+    <div class:list={['flex flex-wrap', className]}>
+      {overviewHref && (
+        <a
+          data-hero-button
+          href={overviewHref}
+          class="border-ink bg-card touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+        >
+          {overviewLabel}
+        </a>
+      )}
+      {mapHref && (
+        <a
+          data-hero-button
+          href={mapHref}
+          class="border-ink bg-button text-on-button touch-manipulation rounded-full border-[1.5px] px-4 py-2 text-sm font-bold active:opacity-80 md:px-8 md:py-3 md:text-base"
+        >
+          {mapLabel}
+        </a>
+      )}
+    </div>
+  )
+}

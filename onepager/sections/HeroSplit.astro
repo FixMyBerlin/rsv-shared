@@ -1,0 +1,64 @@
+---
+import BrandMark from '@shared/onepager/layouts/BrandMark.astro'
+import Menu from '@shared/onepager/layouts/Menu.astro'
+import HeroButtons from '@shared/onepager/sections/HeroButtons.astro'
+import { Picture } from 'astro:assets'
+
+type Props = {
+  title: string
+  text?: string
+  image: ImageMetadata
+  imageCopyright?: string
+  overviewHref?: string
+  mapHref?: string
+  menu: { label: string; href: string }[]
+}
+
+const { title, text, image, imageCopyright, overviewHref, mapHref, menu } = Astro.props
+---
+
+<header data-hero class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-[30px]">
+  <div data-hero-bar class="flex items-center justify-between gap-4 py-4 lg:py-6">
+    <a href="/" class="text-sm md:text-[16px] lg:text-xl">
+      <BrandMark />
+    </a>
+    <Menu items={menu} />
+  </div>
+
+  <div
+    class="grid items-center gap-8 pt-4 pb-4 lg:grid-cols-2 lg:gap-x-10 lg:pt-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] xl:gap-x-[76px]"
+  >
+    <div>
+      <h1
+        class="text-[26px] leading-tight font-bold text-balance break-words md:text-4xl lg:text-[min(3.8vw,56px)] lg:leading-[1.1]"
+      >
+        {title}
+      </h1>
+      {text && <p class="mt-5 max-w-xl text-[16px]/6 md:text-base/7 lg:mt-7 lg:text-lg">{text}</p>}
+      <HeroButtons
+        overviewHref={overviewHref}
+        overviewLabel="Projektübersicht"
+        mapHref={mapHref}
+        mapLabel="Strecke ansehen"
+        class="mt-8 gap-3 lg:mt-9 lg:gap-4"
+      />
+    </div>
+    <figure>
+      <Picture
+        src={image}
+        alt=""
+        widths={[640, 1280, image.width]}
+        sizes="(min-width: 1440px) 750px, (min-width: 1024px) 54vw, 100vw"
+        formats={['avif']}
+        fallbackFormat="webp"
+        loading="eager"
+        class="w-full rounded-[24px] object-cover object-right lg:aspect-[11/8]"
+      />
+      {
+        imageCopyright && (
+          <figcaption class="mt-2 text-xs text-gray-600">{imageCopyright}</figcaption>
+        )
+      }
+    </figure>
+  </div>
+</header>

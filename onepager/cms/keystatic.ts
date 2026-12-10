@@ -24,6 +24,16 @@ const newsVariantLabels = { links: 'Linkliste', cards: 'Cards' } satisfies Recor
   (typeof newsVariants)[number],
   string
 >
+export const introLayouts = ['beside', 'below'] as const
+const introLayoutLabels = {
+  beside: 'Text rechts neben dem Titel',
+  below: 'Text unter dem Titel',
+} satisfies Record<(typeof introLayouts)[number], string>
+export const heroLayouts = ['background', 'split'] as const
+const heroLayoutLabels = {
+  background: 'Bild im Hintergrund, Text darauf',
+  split: 'Text links, Bild rechts',
+} satisfies Record<(typeof heroLayouts)[number], string>
 
 const entriesIn = (name: string) => `Die Einträge stehen in der Seitenleiste unter „${name}“.`
 
@@ -34,12 +44,11 @@ const activeField = () =>
       'Ausgeschaltet wird der Bereich nicht angezeigt. Ohne Inhalt bleibt er auch eingeschaltet ausgeblendet.',
     defaultValue: true,
   })
-const titleField = () =>
-  fields.text({ label: 'Titel', description: 'Überschrift des Bereichs, links.' })
+const titleField = () => fields.text({ label: 'Titel', description: 'Überschrift des Bereichs.' })
 const introField = () =>
   fields.text({
-    label: 'Text rechts (optional)',
-    description: 'Kurzer Text rechts neben der Überschrift.',
+    label: 'Einleitung (optional)',
+    description: 'Kurzer Text zur Überschrift. Wo er steht, legt „Titel und Einleitung“ fest.',
     multiline: true,
   })
 
@@ -94,6 +103,12 @@ export const keystaticOnepagerHomepageConfig = singleton({
       description: 'Titel im Browser-Tab und in Suchmaschinen. Erscheint nicht auf der Seite.',
       validation: { isRequired: true },
     }),
+    introLayout: fields.select({
+      label: 'Titel und Einleitung',
+      description: 'Gilt für alle Bereiche. Auf dem Handy steht der Text immer unter dem Titel.',
+      options: introLayouts.map((value) => ({ label: introLayoutLabels[value], value })),
+      defaultValue: 'beside',
+    }),
     overview: fields.object(
       { active: activeField(), title: titleField(), intro: introField(), images: imagesField() },
       { label: 'Bereich: Projektübersicht', description: 'Der Text links folgt direkt darunter.' },
@@ -134,7 +149,7 @@ export const keystaticOnepagerHomepageConfig = singleton({
       { active: activeField(), title: titleField(), images: imagesField() },
       { label: 'Bereich: Zeitplan', description: entriesIn('Zeitplan') },
     ),
-    bodyTimeline: homepageMdx('Bereich Zeitplan: Text rechts (optional)'),
+    bodyTimeline: homepageMdx('Bereich Zeitplan: Einleitung (optional)'),
     participation: fields.object(
       {
         active: activeField(),
@@ -142,7 +157,7 @@ export const keystaticOnepagerHomepageConfig = singleton({
         intro: introField(),
         download: fields.file({
           label: 'Download',
-          description: 'Datei für den Button unter dem Text rechts, z. B. die Rohdaten.',
+          description: 'Datei für den Button unter der Einleitung, z. B. die Rohdaten.',
           directory: 'public/downloads/participation',
           publicPath: '/downloads/participation/',
         }),
@@ -171,14 +186,13 @@ export const keystaticOnepagerHomepageConfig = singleton({
         variant: fields.select({
           label: 'Darstellung',
           description:
-            'Linkliste: Links rechts neben der Überschrift. Cards: Meldungen als Cards mit Datum und Text.',
+            'Linkliste: Links statt der Einleitung. Cards: Meldungen als Cards mit Datum und Text.',
           options: newsVariants.map((value) => ({ label: newsVariantLabels[value], value })),
           defaultValue: 'links',
         }),
         intro: fields.text({
-          label: 'Text rechts',
-          description:
-            'Nur bei der Darstellung „Cards“. Bei der Linkliste stehen rechts die Links.',
+          label: 'Einleitung',
+          description: 'Nur bei der Darstellung „Cards“. Bei der Linkliste stehen dort die Links.',
           multiline: true,
         }),
         items: fields.array(
@@ -223,6 +237,11 @@ export const keystaticOnepagerHeroConfig = singleton({
   ...keystaticHomepageHeroConfig,
   label: 'Kopfbereich',
   schema: {
+    layout: fields.select({
+      label: 'Darstellung',
+      options: heroLayouts.map((value) => ({ label: heroLayoutLabels[value], value })),
+      defaultValue: 'background',
+    }),
     showLogo: fields.checkbox({
       label: 'Logo statt Name',
       description:
@@ -232,7 +251,7 @@ export const keystaticOnepagerHeroConfig = singleton({
     showMenu: fields.checkbox({
       label: 'Menü anzeigen',
       description:
-        'Sprunglinks zu den Bereichen oben im Kopfbereich. Nur einschalten, wenn das Hintergrundbild dort ruhig genug ist.',
+        'Sprunglinks zu den Bereichen oben im Kopfbereich. Mit Bild im Hintergrund nur einschalten, wenn es dort ruhig genug ist.',
       defaultValue: false,
     }),
     title1: fields.text({
@@ -245,8 +264,9 @@ export const keystaticOnepagerHeroConfig = singleton({
       validation: { length: { max: 160 } },
     }),
     image: fields.image({
-      label: 'Hintergrundbild',
-      description: 'Querformat, mindestens 1500px breit. (Pixel, kein SVG!)',
+      label: 'Bild',
+      description:
+        'Querformat, mindestens 1500px breit. (Pixel, kein SVG!) Bei „Text links, Bild rechts“ ist auf großen Bildschirmen der rechte Teil zu sehen, links wird etwas abgeschnitten.',
       directory: heroBasePath,
       publicPath: '../../content/homepageHero',
       validation: { isRequired: true },

@@ -1,4 +1,5 @@
 ---
+import { getOnepagerEntry } from '@shared/onepager/content'
 import { hasText } from '@shared/onepager/sections/visibility'
 
 type Props = { id?: string; title?: string; intro?: string; class?: string }
@@ -8,6 +9,7 @@ const hasTitle = hasText(title)
 const Tag = hasTitle ? 'section' : 'div'
 const hasIntroSlot = Astro.slots.has('intro')
 const hasIntro = hasIntroSlot || hasText(intro)
+const introBelow = (await getOnepagerEntry('homepage', 'index'))?.data.introLayout === 'below'
 ---
 
 <Tag id={id} class="scroll-mt-6 py-10 lg:py-14">
@@ -24,7 +26,10 @@ const hasIntro = hasIntroSlot || hasText(intro)
             {hasIntro && (
               <div
                 data-intro
-                class="text-[16px]/[26px] text-gray-600 lg:col-span-2 lg:col-start-4 lg:text-base"
+                class:list={[
+                  'text-[16px]/[26px] text-gray-600 lg:text-base',
+                  introBelow ? 'lg:col-span-3 lg:col-start-1' : 'lg:col-span-2 lg:col-start-4',
+                ]}
               >
                 {hasIntroSlot ? <slot name="intro" /> : <p class="whitespace-pre-line">{intro}</p>}
               </div>
